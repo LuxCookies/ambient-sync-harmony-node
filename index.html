@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AmbientSync Harmony Node</title>
+    <style>
+      /* Minimal styling – the system is intended to be headless. */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: sans-serif;
+        background: #111;
+        color: #eee;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #status {
+        text-align: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- A simple status message so the user knows something is running -->
+    <div id="status">Initializing…</div>
+    <script src="mesh.js"></script>
+    <script src="intent.js"></script>
+    <script src="beacon.js"></script>
+    <script>
+      // Immediately initialise the ambient mesh and trigger the initial intent
+      (function () {
+        // Set the initial intent name; this can be changed in intent.js
+        const initialIntent = 'calm';
+
+        // Display the current state to the user (optional)
+        const statusEl = document.getElementById('status');
+        function updateStatus() {
+          statusEl.textContent = `AmbientSync Harmony Node running. Current intent: ${currentIntent}`;
+        }
+
+        // Keep track of our current intent for display
+        let currentIntent = initialIntent;
+
+        // Extend the global triggerIntent to update our local state and UI
+        const originalTrigger = window.triggerIntent;
+        window.triggerIntent = function (name) {
+          currentIntent = name;
+          updateStatus();
+          if (typeof originalTrigger === 'function') {
+            originalTrigger(name);
+          }
+        };
+
+        // Start the mesh synchronisation
+        window.initAmbientMesh();
+
+        // Trigger the initial intent and write it into the mesh
+        window.triggerIntent(initialIntent);
+        window.setLocalIntent(initialIntent);
+
+        // Show initial status
+        updateStatus();
+      })();
+    </script>
+  </body>
+</html>
